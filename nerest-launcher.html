@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEREST — LestLegacy Launcher</title>
+<meta name="description" content="NEREST LestLegacy — веб-макет лаунчера Minecraft: запуск игры, загрузки, новости и команда.">
+<style>
+:root{
+  --bg:#0d0d0f; --bg-2:#111114; --panel:#151518; --card:#17171a; --card-2:#1c1c20;
+  --line:#232327; --line-2:#2f2f35; --line-3:#3d3d45;
+  --text:#f2f2f4; --text-2:#c9c9d0; --muted:#8b8b94; --muted-2:#66666f;
+  --radius:14px;
+  --font:"Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 14px/1.45 var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid #9c9cf0;outline-offset:2px}
+svg{display:block}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+
+.app{display:grid;grid-template-columns:218px minmax(0,1fr);height:100vh;height:100dvh;overflow:hidden}
+
+/* ---------- Sidebar ---------- */
+.sidebar{display:flex;flex-direction:column;min-height:0;background:#0c0c0e;border-right:1px solid #1b1b1f;padding:0 10px}
+.brand{display:flex;align-items:center;gap:9px;padding:14px 8px 18px;text-align:left;color:var(--text);width:100%}
+.brand-mark{width:30px;height:30px;color:#fff;flex:none}
+.brand-mark svg{width:100%;height:100%}
+.brand-text{display:flex;flex-direction:column;line-height:1;gap:4px;min-width:0}
+.brand-name{font-size:15px;font-weight:800;letter-spacing:.06em}
+.brand-sub{font-size:8.5px;font-weight:600;letter-spacing:.24em;color:var(--muted-2)}
+.brand-chev{width:16px;height:16px;color:var(--muted);margin-left:auto;flex:none}
+.side-nav{display:flex;flex-direction:column;gap:3px}
+.side-item{display:flex;align-items:center;gap:11px;height:40px;padding:0 12px;border-radius:11px;color:#a7a7b0;font-size:13.5px;font-weight:500;border:1px solid transparent;transition:background .15s,color .15s,border-color .15s;text-align:left;white-space:nowrap}
+.side-item .ico{width:19px;height:19px;color:#8f8f99}
+.side-item:hover{background:#151518;color:var(--text)}
+.side-item.is-active{background:linear-gradient(180deg,#28282c,#222226);border-color:#3a3a41;color:#fff;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.side-item.is-active .ico{color:#fff}
+
+/* ---------- Main / topbar ---------- */
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg)}
+.topbar{display:flex;align-items:center;gap:6px;height:54px;padding:0 28px;border-bottom:1px solid #1b1b1f;flex:none}
+.tab{height:32px;padding:0 14px;border-radius:10px;border:1px solid transparent;color:#9c9ca6;font-size:13.5px;font-weight:500;transition:.15s}
+.tab:hover{color:#e6e6ea}
+.tab.is-active{background:#232327;border-color:#3a3a41;color:#fff;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.content{flex:1;min-height:0;overflow-y:auto;padding:22px 28px 26px}
+.content::-webkit-scrollbar{width:10px}
+.content::-webkit-scrollbar-thumb{background:#26262b;border-radius:10px;border:2px solid var(--bg)}
+.view{display:none}
+.view.is-visible{display:block}
+
+/* ---------- Icons / cube ---------- */
+.ico{width:18px;height:18px;flex:none}
+.ico-14{width:14px;height:14px}
+.cube{display:inline-block;flex:none}
+.cube svg{width:100%;height:100%}
+.cube-16{width:16px;height:16px}
+.cube-20{width:20px;height:20px}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;display:grid;grid-template-rows:auto 1fr auto;gap:10px;padding:16px;border-radius:18px;overflow:hidden;border:1px solid #1c1c20;min-height:350px;background:radial-gradient(120% 95% at 50% 42%,#141417 0%,#08080a 55%,#040405 100%)}
+.hero-stars{position:absolute;inset:0;pointer-events:none}
+.star{position:absolute;border-radius:50%;background:#fff}
+.star.bright{box-shadow:0 0 6px 1px rgba(255,255,255,.65)}
+.star.tw{animation:twinkle 3.6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.2}50%{opacity:.9}}
+.hero-top{position:relative;z-index:2;justify-self:start}
+.hero-center{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.hero-n{width:200px;height:222px;overflow:visible}
+.hero-bottom{position:relative;z-index:2;display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;background:linear-gradient(180deg,rgba(42,42,47,.8),rgba(22,22,25,.86));border:1px solid rgba(255,255,255,.15);color:#ececee;font-size:13px;font-weight:500;white-space:nowrap;backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 4px 14px rgba(0,0,0,.35)}
+.pill b{font-weight:650}
+.pill-soft{background:linear-gradient(180deg,rgba(34,34,38,.6),rgba(16,16,19,.7));font-size:12.5px;color:#dedee3}
+.pill-btn{transition:border-color .15s,background .15s,color .15s}
+.pill-btn:hover{border-color:rgba(255,255,255,.34);color:#fff;background:linear-gradient(180deg,rgba(56,56,62,.85),rgba(30,30,34,.9))}
+
+/* ---------- Generic page ---------- */
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.page-head h1{margin:0 0 4px;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.page-head p{margin:0;color:var(--muted);font-size:13.5px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 16px;border-radius:11px;font-size:13.5px;font-weight:600;border:1px solid transparent;transition:.15s;white-space:nowrap}
+.btn-light{background:linear-gradient(180deg,#d6d6da,#a9a9b1);color:#0d0d0f;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.btn-light:hover{filter:brightness(1.06)}
+.btn-danger{color:#ff9a9a;background:rgba(255,90,90,.07);border-color:rgba(255,90,90,.25)}
+.btn-danger:hover{background:rgba(255,90,90,.13)}
+
+/* ---------- Empty states (Новости, Команда) ---------- */
+.empty-state{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:46px 24px;max-width:760px}
+.empty-ico{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:#1c1c21;border:1px solid #2c2c33;color:#a9a9b3;margin-bottom:6px}
+.empty-ico .ico{width:24px;height:24px}
+.empty-state h2{margin:0;font-size:17px;font-weight:650;letter-spacing:-.01em}
+.empty-state p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55;max-width:48ch}
+
+/* ---------- Скачать ---------- */
+.download-card{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 18px;border-radius:16px;background:var(--panel);border:1px solid var(--line);max-width:760px}
+.dl-main{display:flex;align-items:center;gap:14px;min-width:0}
+.dl-ico{width:48px;height:48px;display:grid;place-items:center;border-radius:13px;background:#1c1c21;border:1px solid #2c2c33;flex:none}
+.dl-ico svg{width:28px;height:28px}
+.dl-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dl-meta b{font-size:15px;font-weight:650;letter-spacing:-.01em}
+.dl-meta small{color:var(--muted);font-size:12.5px}
+.dl-btn{text-decoration:none;height:42px;padding:0 20px;font-size:14px}
+.dl-btn .ico{width:16px;height:16px}
+.dl-note{margin:12px 0 0;max-width:760px;color:var(--muted-2);font-size:12px;line-height:1.5}
+
+/* ---------- Launch bar ---------- */
+.launchbar{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:14px 22px;border-top:1px solid #1b1b1f;background:linear-gradient(180deg,#0f0f11,#0c0c0e)}
+.play-main{position:relative;overflow:hidden;justify-self:center;width:210px;height:44px;border-radius:15px;background:linear-gradient(180deg,#d6d6da 0%,#bcbcc3 48%,#9f9fa7 100%);color:#0c0c0e;font-size:15.5px;font-weight:700;letter-spacing:.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(0,0,0,.25),0 6px 18px rgba(0,0,0,.35);transition:filter .15s,transform .1s}
+.play-main:hover{filter:brightness(1.06)}
+.play-main:active{transform:translateY(1px)}
+.play-main:disabled{cursor:default;opacity:1}
+.play-main.is-launching{filter:brightness(.92)}
+.play-progress{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#0d0d0f;transform:scaleX(0);transform-origin:left;opacity:.7}
+.play-main.is-launching .play-progress{animation:playFill 1.35s linear forwards}
+@keyframes playFill{to{transform:scaleX(1)}}
+.icon-btn{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--card);border:1px solid #2a2a30;color:#c2c2cb;transition:.15s;justify-self:end;flex:none}
+.icon-btn:hover{border-color:#404048;color:#fff;background:#1c1c20}
+.icon-btn .ico{width:19px;height:19px}
+
+/* ---------- Modal ---------- */
+.modal-layer{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:18px}
+.modal-backdrop{position:absolute;inset:0;background:rgba(5,5,7,.68);backdrop-filter:blur(4px)}
+.modal{position:relative;width:min(460px,100%);max-height:calc(100dvh - 36px);overflow:auto;background:var(--panel);border:1px solid #2e2e36;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:modalIn .18s ease-out}
+@keyframes modalIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 0}
+.modal-head h2{margin:0;font-size:17px;font-weight:650;letter-spacing:-.01em}
+.modal-x{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--muted)}
+.modal-x:hover{background:#212126;color:#fff}
+.modal-x .ico{width:15px;height:15px}
+.modal-body{padding:16px 20px 20px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap}
+.modal-actions.between{justify-content:space-between}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.setting-row b{display:block;font-size:13.5px;font-weight:600}
+.setting-row small{display:block;color:var(--muted);font-size:12px}
+.setting-row output{font-size:14px;font-weight:650;white-space:nowrap}
+.range{width:100%;accent-color:#d5d5db;margin:10px 0 18px}
+.check-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:13px;background:#111114;border:1px solid var(--line);cursor:pointer;margin-bottom:4px}
+.check-row input{width:18px;height:18px;accent-color:#d5d5db;flex:none;margin:0}
+.check-row b{display:block;font-size:13.5px;font-weight:600}
+.check-row small{display:block;color:var(--muted);font-size:12px}
+
+/* ---------- Toasts ---------- */
+.toasts{position:fixed;right:22px;bottom:86px;z-index:120;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+.toast{max-width:340px;padding:10px 14px;border-radius:12px;background:#1d1d22;border:1px solid #34343c;color:#f0f0f3;font-size:13px;font-weight:500;box-shadow:0 14px 34px rgba(0,0,0,.5);animation:toastIn .22s ease-out;transition:opacity .2s,transform .2s}
+.toast.is-leaving{opacity:0;transform:translateY(6px)}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- Responsive ---------- */
+@media (max-width:900px){
+  body{overflow:auto}
+  .app{display:flex;flex-direction:column;height:auto;min-height:100dvh;overflow:visible}
+  .sidebar{display:flex;flex-direction:column;gap:8px;padding:10px 12px 8px;border-right:0;border-bottom:1px solid #1b1b1f;background:#0c0c0e;position:sticky;top:0;z-index:50}
+  .brand{padding:4px;width:100%}
+  .side-nav{flex-direction:row;overflow-x:auto;gap:6px;padding:2px 0 4px;scrollbar-width:none}
+  .side-nav::-webkit-scrollbar{display:none}
+  .side-item{flex:0 0 auto;height:36px;padding:0 12px;font-size:13px}
+  .topbar{display:none}
+  .main{flex:1}
+  .content{overflow:visible;padding:14px 14px 20px}
+  .launchbar{position:sticky;bottom:0;z-index:45;grid-template-columns:minmax(0,1fr) 42px;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(12,12,14,.94);backdrop-filter:blur(12px)}
+  .launchbar-side{display:none}
+  .play-main{width:100%;height:44px}
+  .hero{min-height:292px;padding:14px 12px;border-radius:16px}
+  .hero-n{width:148px;height:168px}
+  .pill{height:30px;font-size:12px;padding:0 11px;gap:6px}
+  .page-head h1{font-size:21px}
+  .dl-btn{width:100%}
+  .toasts{left:12px;right:12px;bottom:78px;align-items:stretch}
+  .toast{max-width:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <defs id="spriteDefs">
+    <symbol id="i-puzzle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.2 3.5h3.6v1.6a1.7 1.7 0 1 0 3.4 0V3.5H20a.5.5 0 0 1 .5.5v4.4h-1.6a1.7 1.7 0 1 0 0 3.4h1.6V17a.5.5 0 0 1-.5.5h-4.4v-1.6a1.7 1.7 0 1 0-3.4 0v1.6H8a.5.5 0 0 1-.5-.5v-4.2h1.4a1.7 1.7 0 1 0 0-3.4H7.5V4a.5.5 0 0 1 .5-.5h2.2z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></symbol>
+    <symbol id="i-chev-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3c.6 4.8 3.2 7.4 8 8-4.8.6-7.4 3.2-8 8-.6-4.8-3.2-7.4-8-8 4.8-.6 7.4-3.2 8-8z" fill="currentColor"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-nmark" viewBox="0 0 40 40"><path d="M9 34.5 15.2 6.5 24.8 32.5 31 5.5" fill="none" stroke="currentColor" stroke-width="6.6" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <button class="brand" type="button" data-action="brand" aria-label="NEREST LestLegacy — о лаунчере">
+      <span class="brand-mark"><svg aria-hidden="true"><use href="#i-nmark"/></svg></span>
+      <span class="brand-text"><span class="brand-name">NEREST</span><span class="brand-sub">LESTLEGACY</span></span>
+      <svg class="brand-chev" aria-hidden="true"><use href="#i-chev-down"/></svg>
+    </button>
+
+    <nav class="side-nav" aria-label="Разделы лаунчера">
+      <button class="side-item is-active" type="button" data-view="home" aria-current="page"><span class="cube cube-20" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#cube-yellow"/></svg></span>Java Edition</button>
+      <button class="side-item" type="button" data-view="catalog"><svg class="ico" aria-hidden="true"><use href="#i-puzzle"/></svg>Скачать</button>
+      <button class="side-item" type="button" data-view="news"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg>Новости</button>
+      <button class="side-item" type="button" data-view="team"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg>Команда</button>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="tabs" role="tablist" aria-label="Разделы Java Edition">
+        <button class="tab is-active" type="button" role="tab" data-view="home" aria-selected="true">Java Edition</button>
+        <button class="tab" type="button" role="tab" data-view="news" aria-selected="false">Новости</button>
+      </div>
+    </header>
+
+    <div class="content" id="content">
+
+      <!-- ГЛАВНАЯ -->
+      <section class="view is-visible" id="view-home" aria-label="Java Edition">
+        <div class="hero">
+          <div class="hero-stars" id="heroStars" aria-hidden="true"></div>
+          <div class="hero-top">
+            <span class="pill pill-soft"><svg class="ico ico-14" aria-hidden="true"><use href="#i-sparkle"/></svg>LestLegacy 0.2.0-beta</span>
+          </div>
+          <div class="hero-center">
+            <svg class="hero-n" viewBox="0 0 300 340" aria-hidden="true">
+              <defs>
+                <linearGradient id="nFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ffffff"/>
+                  <stop offset=".5" stop-color="#f3f3f5"/>
+                  <stop offset=".82" stop-color="#d9d9df"/>
+                  <stop offset="1" stop-color="#bcbcc5"/>
+                </linearGradient>
+                <filter id="nBlurSoft" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="38"/></filter>
+                <filter id="nBlur" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="15"/></filter>
+                <filter id="nRough" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="4" result="noise"/>
+                  <feDisplacementMap in="SourceGraphic" in2="noise" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+                </filter>
+              </defs>
+              <path d="M64 300 L112 74 L184 262 L236 36" fill="none" stroke="#fff" stroke-width="80" stroke-linejoin="round" filter="url(#nBlurSoft)" opacity=".3"/>
+              <path d="M64 300 L112 74 L184 262 L236 36" fill="none" stroke="#fff" stroke-width="58" stroke-linejoin="round" filter="url(#nBlur)" opacity=".55"/>
+              <path d="M64 300 L112 74 L184 262 L236 36" fill="none" stroke="url(#nFill)" stroke-width="56" stroke-linejoin="round" filter="url(#nRough)"/>
+            </svg>
+          </div>
+          <div class="hero-bottom">
+            <button class="pill pill-btn" type="button" data-goto="news"><svg class="ico ico-14" aria-hidden="true"><use href="#i-globe"/></svg>Обновления Minecraft<svg class="ico ico-14" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- СКАЧАТЬ -->
+      <section class="view" id="view-catalog" aria-labelledby="catalogTitle">
+        <div class="page-head">
+          <div><h1 id="catalogTitle">Скачать</h1></div>
+        </div>
+        <div id="downloads">
+          <div class="download-card">
+            <div class="dl-main">
+              <span class="dl-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#cube-yellow"/></svg></span>
+              <div class="dl-meta">
+                <b>NEREST Launcher 0.2.0</b>
+                <small>NEREST-Setup-0.2.0.exe · Установщик для Windows · 101,4 МБ</small>
+              </div>
+            </div>
+            <a class="btn btn-light dl-btn" id="downloadBtn" href="NEREST-Setup-0.2.0.exe" download="NEREST-Setup-0.2.0.exe"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>Скачать</a>
+          </div>
+          <p class="dl-note">Установщик пока без цифровой подписи — Windows может показать предупреждение SmartScreen.</p>
+        </div>
+      </section>
+
+      <!-- КОМАНДА -->
+      <section class="view" id="view-team" aria-labelledby="teamTitle">
+        <div class="page-head">
+          <div><h1 id="teamTitle">Команда</h1><p>Люди, которые делают LestLegacy</p></div>
+        </div>
+        <div class="panel empty-state">
+          <span class="empty-ico" aria-hidden="true"><svg class="ico"><use href="#i-users"/></svg></span>
+          <h2>Состав команды скоро появится</h2>
+          <p>Здесь появятся участники проекта LestLegacy: разработчики лаунчера и сборок, дизайнеры и администраторы.</p>
+        </div>
+      </section>
+
+      <!-- НОВОСТИ -->
+      <section class="view" id="view-news" aria-labelledby="newsTitle">
+        <div class="page-head">
+          <div><h1 id="newsTitle">Новости</h1><p>Обновления лаунчера и проекта</p></div>
+        </div>
+        <div class="panel empty-state">
+          <span class="empty-ico" aria-hidden="true"><svg class="ico"><use href="#i-globe"/></svg></span>
+          <h2>Новостей пока нет</h2>
+          <p>Как только выйдут обновления лаунчера, сборок или команды, они появятся здесь.</p>
+        </div>
+      </section>
+    </div>
+
+    <footer class="launchbar">
+      <span class="launchbar-side" aria-hidden="true"></span>
+      <button class="play-main" type="button" id="playMain"><span class="play-label">Играть</span><span class="play-progress" aria-hidden="true"></span></button>
+      <button class="icon-btn" type="button" data-open-settings aria-label="Настройки"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg></button>
+    </footer>
+  </div>
+</div>
+
+<!-- НАСТРОЙКИ -->
+<div class="modal-layer" id="modalLayer" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">Настройки</h2>
+      <button class="modal-x" type="button" data-close-modal aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="setting-row">
+        <div><b>Выделенная память</b><small>Сколько ОЗУ отдавать игре при запуске</small></div>
+        <output id="ramOut" for="ramRange">4 ГБ</output>
+      </div>
+      <input class="range" type="range" id="ramRange" min="1" max="16" step="1" value="4" aria-label="Выделенная память, ГБ">
+      <label class="check-row">
+        <input type="checkbox" id="notifCheck" checked>
+        <span><b>Уведомления</b><small>Показывать всплывающие подсказки лаунчера</small></span>
+      </label>
+      <div class="modal-actions between">
+        <button class="btn btn-danger" type="button" id="resetBtn">Сбросить настройки</button>
+        <button class="btn btn-light" type="button" data-close-modal>Готово</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+/* ---------- Данные ---------- */
+const CUBE_COLORS = {
+  yellow: { t: '#ffd656', l: '#e2a52b', r: '#b37e16' },
+  pink:   { t: '#ff6f9f', l: '#dd3f76', r: '#a92857' },
+  purple: { t: '#a98bfb', l: '#7c5ce0', r: '#5a3fb4' },
+  blue:   { t: '#62c8f6', l: '#2f9fd8', r: '#2176a6' },
+  green:  { t: '#72d290', l: '#3fae66', r: '#2b8050' },
+  orange: { t: '#ffad55', l: '#ee7f29', r: '#b95c17' }
+};
+const STORE_KEY = 'nerest-launcher-v1';
+const VIEWS = ['home', 'catalog', 'news', 'team'];
+
+/* ---------- Состояние ---------- */
+let state = loadState();
+let currentView = 'home';
+let launchTimer = null;
+let lastFocus = null;
+
+function baseState() {
+  return { ram: 4, notifications: true };
+}
+function loadState() {
+  const base = baseState();
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return base;
+    const d = JSON.parse(raw);
+    if (!d || typeof d !== 'object') return base;
+    return {
+      ram: Math.min(16, Math.max(1, parseInt(d.ram, 10) || 4)),
+      notifications: d.notifications !== false
+    };
+  } catch (e) { return base; }
+}
+function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+function initCubeSymbols() {
+  const defs = $('#spriteDefs');
+  Object.entries(CUBE_COLORS).forEach(([key, c]) => {
+    defs.insertAdjacentHTML('beforeend',
+      `<symbol id="cube-${key}" viewBox="0 0 24 24"><path d="M12 2.6 20.8 7 12 11.4 3.2 7 12 2.6z" fill="${c.t}"/><path d="M3.2 7 12 11.4v10L3.2 17V7z" fill="${c.l}"/><path d="M20.8 7 12 11.4v10l8.8-4.4V7z" fill="${c.r}"/></symbol>`);
+  });
+}
+
+function toast(text) {
+  if (!state.notifications) return;
+  const host = $('#toasts');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.setAttribute('role', 'status');
+  el.textContent = text;
+  host.appendChild(el);
+  while (host.children.length > 3) host.firstElementChild.remove();
+  setTimeout(() => {
+    el.classList.add('is-leaving');
+    setTimeout(() => el.remove(), 220);
+  }, 3000);
+}
+
+/* ---------- Звёзды на баннере ---------- */
+function renderStars() {
+  const host = $('#heroStars');
+  if (!host) return;
+  let seed = 20261220;
+  const rnd = () => {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+  let html = '';
+  for (let i = 0; i < 130; i++) {
+    const x = (rnd() * 100).toFixed(2), y = (rnd() * 100).toFixed(2);
+    const s = (0.8 + rnd() * 1.8).toFixed(2), o = (0.18 + rnd() * 0.6).toFixed(2);
+    const bright = rnd() > 0.9, tw = rnd() > 0.82;
+    html += `<i class="star${bright ? ' bright' : ''}${tw ? ' tw' : ''}" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;opacity:${o};animation-delay:${(rnd() * 4).toFixed(2)}s"></i>`;
+  }
+  host.innerHTML = html;
+}
+
+/* ---------- Запуск ---------- */
+function startLaunch() {
+  if (launchTimer) return;
+  const btn = $('#playMain');
+  const label = btn.querySelector('.play-label');
+  btn.classList.remove('is-launching');
+  void btn.offsetWidth;
+  btn.classList.add('is-launching');
+  btn.disabled = true;
+  label.textContent = 'Запуск…';
+  launchTimer = setTimeout(() => {
+    btn.classList.remove('is-launching');
+    btn.disabled = false;
+    label.textContent = 'Играть';
+    launchTimer = null;
+    toast('Запуск сымитирован: это веб-макет');
+  }, 1400);
+}
+
+/* ---------- Настройки ---------- */
+function openSettings() {
+  lastFocus = document.activeElement;
+  $('#modalLayer').hidden = false;
+  syncSettingsUI();
+  requestAnimationFrame(() => $('#ramRange').focus());
+}
+function closeModal() {
+  if ($('#modalLayer').hidden) return;
+  $('#modalLayer').hidden = true;
+  if (lastFocus && lastFocus.isConnected) lastFocus.focus();
+}
+function syncSettingsUI() {
+  $('#ramRange').value = state.ram;
+  $('#ramOut').textContent = state.ram + ' ГБ';
+  $('#notifCheck').checked = !!state.notifications;
+}
+
+/* ---------- Навигация ---------- */
+function setView(view) {
+  if (!VIEWS.includes(view)) return;
+  currentView = view;
+  $$('.view').forEach(v => v.classList.toggle('is-visible', v.id === 'view-' + view));
+  $$('.side-item').forEach(b => {
+    const on = b.dataset.view === view;
+    b.classList.toggle('is-active', on);
+    if (on) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+  syncTabs();
+  const content = $('#content');
+  if (content) content.scrollTop = 0;
+  if (window.matchMedia('(max-width: 900px)').matches) window.scrollTo(0, 0);
+}
+function syncTabs() {
+  const tabFor = currentView === 'news' ? 'news' : 'home';
+  $$('.tab').forEach(t => {
+    const on = t.dataset.view === tabFor;
+    t.classList.toggle('is-active', on);
+    t.setAttribute('aria-selected', String(on));
+  });
+}
+
+/* ---------- События ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-view],[data-goto],[data-close-modal],[data-open-settings],[data-action]');
+  if (!el) return;
+  if (el.dataset.view !== undefined) { setView(el.dataset.view); return; }
+  if (el.dataset.goto !== undefined) { setView(el.dataset.goto); return; }
+  if (el.dataset.closeModal !== undefined) { closeModal(); return; }
+  if (el.dataset.openSettings !== undefined) { openSettings(); return; }
+  if (el.dataset.action === 'brand') toast('NEREST LestLegacy 0.2.0-beta — веб-макет лаунчера');
+});
+
+$('#playMain').addEventListener('click', startLaunch);
+
+$('#ramRange').addEventListener('input', e => {
+  state.ram = Math.min(16, Math.max(1, parseInt(e.target.value, 10) || 4));
+  $('#ramOut').textContent = state.ram + ' ГБ';
+  saveState();
+});
+$('#notifCheck').addEventListener('change', e => {
+  state.notifications = e.target.checked;
+  saveState();
+  if (state.notifications) toast('Уведомления включены');
+});
+$('#resetBtn').addEventListener('click', () => {
+  state = baseState();
+  saveState();
+  syncSettingsUI();
+  closeModal();
+  toast('Настройки сброшены');
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('#modalLayer').hidden) closeModal();
+});
+
+/* ---------- Старт ---------- */
+initCubeSymbols();
+state = loadState();
+renderStars();
+setView('home');
+</script>
+</body>
+</html>
